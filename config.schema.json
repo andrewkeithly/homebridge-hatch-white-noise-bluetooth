@@ -37,6 +37,7 @@
         "description": "Faster and more reliable. The Hatch Rest allows one Bluetooth connection at a time, so turn this off if you also want to use the Hatch app on your phone."
       },
       "idleDisconnectSeconds": { "title": "Disconnect after this many idle seconds (when not staying connected)", "type": "integer", "minimum": 5, "default": 30 },
+      "debug": { "title": "Log every Bluetooth device seen while scanning", "type": "boolean", "default": false },
       "pollIntervalSeconds": { "title": "Check the device's state every N seconds", "type": "integer", "minimum": 10, "description": "Default 30 when staying connected, 300 otherwise." }
     }
   }

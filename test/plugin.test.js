@@ -60,8 +60,17 @@ class FakePeripheral extends EventEmitter {
 }
 
 class FakeNoble extends EventEmitter {
-  state = 'poweredOn';
-  constructor(peripheral) { super(); this.peripheral = peripheral; }
+  _state = 'unknown';
+  constructor(peripheral) {
+    super();
+    this.peripheral = peripheral;
+    // Like noble: the adapter starts when the first stateChange listener is added
+    this.on('newListener', (event) => {
+      if (event === 'stateChange' && this._state === 'unknown') {
+        process.nextTick(() => { this._state = 'poweredOn'; this.emit('stateChange', 'poweredOn'); });
+      }
+    });
+  }
   async startScanningAsync() { setTimeout(() => this.emit('discover', this.peripheral), 5); }
   async stopScanningAsync() {}
 }

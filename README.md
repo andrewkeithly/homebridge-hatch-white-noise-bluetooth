@@ -73,6 +73,7 @@ To update later, run the `npm` command from step 1 again and restart Homebridge.
 | `defaultBrightness` | `50` | Brightness used when the light is turned on from 0% |
 | `stayConnected` | `true` | Keep the Bluetooth connection open: fastest response. Set to `false` to share the Rest with the Hatch app; Homebridge then connects only to send a change (and to check its state every `pollIntervalSeconds`) and lets go after `idleDisconnectSeconds`. |
 | `idleDisconnectSeconds` | `30` | Only with `stayConnected: false` |
+| `debug` | `false` | Log every Bluetooth device seen while scanning, to check the Rest is visible and get its address |
 | `pollIntervalSeconds` | `30` / `300` | How often to re-read the Rest's state, so changes made with its buttons or the Hatch app show up in Home |
 
 ## Troubleshooting
