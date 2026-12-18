@@ -22,25 +22,39 @@ Tip: the Home app groups both controls into one tile. To get two tiles, open the
 
 ## Install (Homebridge Raspberry Pi image)
 
-The Homebridge machine needs Bluetooth and must be within range of the Rest (a few rooms at most).
+The Homebridge machine needs Bluetooth and must be within range of the Rest. A signal stronger than about −80 dBm connects in seconds; around −90 dBm it still works but takes up to a minute to (re)connect. The plugin logs the signal when it finds the Rest.
 
-1. In the Homebridge UI (http://homebridge.local:8581) open the **⋮ menu → Terminal** and run:
+Installing takes two places, because the Homebridge web Terminal **can't use `sudo`**: it runs as the `homebridge` system user, which has no password, so `sudo` asks for one that doesn't exist.
+
+1. **Over SSH, as your own Pi login** (the user you set up in Raspberry Pi Imager; turn on SSH there or with `sudo raspi-config` → Interface Options → SSH). From a computer on the same network:
 
    ```bash
-   sudo apt-get install -y bluetooth bluez libbluetooth-dev libudev-dev
+   ssh your-user@homebridge.local
    ```
+
+   Then give Homebridge's Node access to Bluetooth:
 
    ```bash
    sudo setcap cap_net_raw+eip "$(readlink -f /opt/homebridge/bin/node)"
    ```
 
+   And make sure Bluetooth isn't switched off (it is on some Homebridge images; this is remembered across reboots):
+
+   ```bash
+   sudo rfkill unblock bluetooth && sudo hciconfig hci0 up
+   ```
+
+   `hciconfig hci0` should now say `UP RUNNING`. Redo the `setcap` line after every Node.js update (including one from the Homebridge UI), because the update replaces the file it marks.
+
+2. **In the Homebridge web Terminal** (http://homebridge.local:8581 → **⋮ menu → Terminal**), install the plugin. No `sudo` needed, and running it here keeps the files owned by the `homebridge` user:
+
    ```bash
    npm --prefix /var/lib/homebridge install https://github.com/andrewkeithly/homebridge-hatch-white-noise-bluetooth/archive/refs/heads/main.tar.gz
    ```
 
-   The `setcap` line lets Homebridge use Bluetooth without running as root. Run it again after any Node.js update. `/opt/homebridge/bin/node` is where the Homebridge Pi image keeps Node; on other setups, use the path the plugin prints in the log if Bluetooth fails to start.
+   Doing this over SSH instead? `npm` isn't on your PATH there and the files must belong to `homebridge`, so run it as: `sudo -u homebridge env PATH=/opt/homebridge/bin:$PATH npm --prefix /var/lib/homebridge install …`
 
-2. Add the platform to your config (**Settings → JSON Config**, inside `"platforms": [ … ]`), or use the plugin's **Settings** button:
+3. Add the platform to your config (**Settings → JSON Config**, inside `"platforms": [ … ]`), or use the plugin's **Settings** button:
 
    ```json
    {
@@ -50,10 +64,12 @@ The Homebridge machine needs Bluetooth and must be within range of the Rest (a f
    }
    ```
 
-3. **Close the Hatch app on your phone** (or turn off its Bluetooth): the Rest only accepts one Bluetooth connection at a time.
-4. Restart Homebridge. Every Hatch Rest in range is found and added. Check the log for `Found Hatch Rest (f3:53:11:…)`.
+4. **Close the Hatch app on your phone** (or turn off its Bluetooth): the Rest only accepts one Bluetooth connection at a time.
+5. Restart Homebridge. Every Hatch Rest in range is found and added. The log shows `Found <name> (…, signal -NN dBm)` and then `connected in Ns`.
 
-To update later, run the `npm` command from step 1 again and restart Homebridge. Don't use the Homebridge UI's update button: this plugin isn't on npm, so the UI can't update it.
+No `apt-get` step is needed: the Homebridge image already includes BlueZ and the build tools the Bluetooth module compiles with.
+
+To update later, run the `npm` command from step 2 again and restart Homebridge. Don't use the Homebridge UI's update button: this plugin isn't on npm, so the UI can't update it.
 
 > **Not the same as dgreif's `homebridge-hatch-rest-bluetooth`.** That's a different plugin on npm (platform `HatchRestBluetooth`). This one is `homebridge-hatch-white-noise-bluetooth` with platform `HatchWhiteNoiseBluetooth`. If you installed an early copy of this plugin that used dgreif's names, remove it first:
 >
@@ -67,7 +83,7 @@ To update later, run the `npm` command from step 1 again and restart Homebridge.
 
 | Option | Default | Notes |
 | --- | --- | --- |
-| `devices` | all in range | List of `{ "name": "Nursery Rest", "address": "F3:53:11:AA:BB:CC" }` to add only specific Rests and name them. On macOS use the peripheral id printed in the log. |
+| `devices` | all in range | List of `{ "name": "Nursery Rest", "address": "F4:50:39:AA:BB:CC" }` to add only specific Rests and name them. On macOS use the peripheral id printed in the log. |
 | `soundAccessoryType` | `fan` | `fan` or `light`. A light gets switched off by "Hey Siri, turn off all the lights", so fan is usually better. |
 | `defaultVolume` | `30` | Volume used when White Noise is turned on from 0% |
 | `defaultBrightness` | `50` | Brightness used when the light is turned on from 0% |
@@ -78,9 +94,13 @@ To update later, run the `npm` command from step 1 again and restart Homebridge.
 
 ## Troubleshooting
 
-- **No Hatch Rest found**: make sure no phone is connected to it (force-quit the Hatch app), and that it's within range. `bluetoothctl scan on` in the Terminal should list a device starting with `F3:53:11`.
-- **`EPERM` / `unauthorized`**: rerun the `setcap` command above, then restart Homebridge.
-- **"No Response" in Home**: the plugin couldn't reach the Rest for over two minutes. It keeps retrying on its own; the log shows why.
+Commands with `sudo` go over SSH as your own Pi login, not in the web Terminal (see Install).
+
+- **Log says `Bluetooth adapter is off`**, or nothing after `waiting for the adapter`: run `sudo rfkill unblock bluetooth && sudo hciconfig hci0 up`, then restart Homebridge.
+- **`EPERM` / `unauthorized`**: rerun the `setcap` command, then restart Homebridge. Needed again after every Node.js update.
+- **No Hatch Rest found**: force-quit the Hatch app on your phone (the Rest takes one connection at a time) and check it's within range. Set `"debug": true` to list every Bluetooth device the scan sees; the Rest shows up under the name you gave it in the Hatch app.
+- **Slow to connect, or `Link dropped right after connecting`**: the signal is weak. The plugin keeps retrying on its own, but moving the Homebridge machine closer (or using a USB Bluetooth adapter) makes it connect in seconds.
+- **"No Response" in Home**: the plugin couldn't reach the Rest for over two minutes. It keeps retrying; the log shows why.
 
 ## How it works
 

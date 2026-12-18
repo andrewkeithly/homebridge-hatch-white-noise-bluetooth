@@ -8,13 +8,13 @@
     "properties": {
       "devices": {
         "title": "Devices (optional)",
-        "description": "Only add these Hatch Rests. Leave empty to add every one found. On Linux the address is the Bluetooth MAC (starts with F3:53:11); on macOS it's the peripheral id shown in the log.",
+        "description": "Only add these Hatch Rests. Leave empty to add every one found. On Linux the address is the Bluetooth MAC (set \"debug\" on to see it in the log); on macOS it's the peripheral id shown in the log.",
         "type": "array",
         "items": {
           "type": "object",
           "properties": {
             "name": { "title": "Name", "type": "string", "placeholder": "Nursery Rest" },
-            "address": { "title": "Bluetooth address", "type": "string", "required": true, "placeholder": "F3:53:11:AA:BB:CC" }
+            "address": { "title": "Bluetooth address", "type": "string", "required": true, "placeholder": "F4:50:39:AA:BB:CC" }
           }
         }
       },
