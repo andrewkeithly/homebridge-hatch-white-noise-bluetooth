@@ -31,14 +31,14 @@ The Homebridge machine needs Bluetooth and must be within range of the Rest (a f
    ```
 
    ```bash
-   sudo setcap cap_net_raw+eip $(eval readlink -f $(which node))
+   sudo setcap cap_net_raw+eip "$(readlink -f /opt/homebridge/bin/node)"
    ```
 
    ```bash
    npm --prefix /var/lib/homebridge install https://github.com/andrewkeithly/homebridge-hatch-white-noise-bluetooth/archive/refs/heads/main.tar.gz
    ```
 
-   The `setcap` line lets Homebridge use Bluetooth without running as root. Run it again after any Node.js update.
+   The `setcap` line lets Homebridge use Bluetooth without running as root. Run it again after any Node.js update. `/opt/homebridge/bin/node` is where the Homebridge Pi image keeps Node; on other setups, use the path the plugin prints in the log if Bluetooth fails to start.
 
 2. Add the platform to your config (**Settings → JSON Config**, inside `"platforms": [ … ]`), or use the plugin's **Settings** button:
 
