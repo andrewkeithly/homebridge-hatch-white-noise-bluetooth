@@ -1,0 +1,43 @@
+{
+  "pluginAlias": "HatchRestBluetooth",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Original Hatch Rest (Bluetooth model) in Apple Home: a White Noise control (on/off + volume) and a color light. Leave Devices empty to add every Hatch Rest in range.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "devices": {
+        "title": "Devices (optional)",
+        "description": "Only add these Hatch Rests. Leave empty to add every one found. On Linux the address is the Bluetooth MAC (starts with F3:53:11); on macOS it's the peripheral id shown in the log.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": { "title": "Name", "type": "string", "placeholder": "Nursery Rest" },
+            "address": { "title": "Bluetooth address", "type": "string", "required": true, "placeholder": "F3:53:11:AA:BB:CC" }
+          }
+        }
+      },
+      "soundAccessoryType": {
+        "title": "Show the White Noise control as",
+        "type": "string",
+        "default": "fan",
+        "oneOf": [
+          { "title": "Fan (speed = volume)", "enum": ["fan"] },
+          { "title": "Dimmable light (brightness = volume)", "enum": ["light"] }
+        ],
+        "description": "Fan is recommended: a light gets switched off by 'turn off all the lights'."
+      },
+      "defaultVolume": { "title": "Volume when turned on from 0%", "type": "integer", "minimum": 1, "maximum": 100, "default": 30 },
+      "defaultBrightness": { "title": "Light brightness when turned on from 0%", "type": "integer", "minimum": 1, "maximum": 100, "default": 50 },
+      "stayConnected": {
+        "title": "Stay connected",
+        "type": "boolean",
+        "default": true,
+        "description": "Faster and more reliable. The Hatch Rest allows one Bluetooth connection at a time, so turn this off if you also want to use the Hatch app on your phone."
+      },
+      "idleDisconnectSeconds": { "title": "Disconnect after this many idle seconds (when not staying connected)", "type": "integer", "minimum": 5, "default": 30 },
+      "pollIntervalSeconds": { "title": "Check the device's state every N seconds", "type": "integer", "minimum": 10, "description": "Default 30 when staying connected, 300 otherwise." }
+    }
+  }
+}

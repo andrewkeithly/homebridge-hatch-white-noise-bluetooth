@@ -1,0 +1,26 @@
+{
+  "name": "homebridge-hatch-rest-bluetooth",
+  "displayName": "Hatch Rest Bluetooth",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Original (Bluetooth) Hatch Rest in Apple Home: on/off plays White Noise, slider = volume, plus a color light. Controlled locally over Bluetooth LE, no Hatch account needed.",
+  "main": "lib/index.js",
+  "files": ["lib", "config.schema.json", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": ["homebridge-plugin", "hatch", "hatch rest", "bluetooth", "ble", "white noise", "sound machine", "night light"],
+  "author": "andrewkeithly",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/andrewkeithly/homebridge-hatch-rest-bluetooth.git" },
+  "dependencies": {
+    "@abandonware/noble": "1.9.2-26"
+  },
+  "devDependencies": {
+    "hap-nodejs": "^0.14.3"
+  },
+  "engines": {
+    "node": "^20 || ^22 || ^24",
+    "homebridge": "^1.6.0 || ^2.0.0-beta.0"
+  }
+}
