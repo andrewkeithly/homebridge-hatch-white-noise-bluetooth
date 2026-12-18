@@ -194,3 +194,34 @@ test('HomeKit controls drive the Rest over Bluetooth', async () => {
 
   api.emit('shutdown');
 });
+
+test('recovers when the link drops right after connecting (weak signal)', async () => {
+  const { HatchRest } = await import('../lib/hatch-rest.js');
+  const rest = new FakeRest();
+  const peripheral = new FakePeripheral(rest);
+  let attempts = 0;
+  peripheral.state = 'disconnected';
+  peripheral.connectAsync = async function () {
+    attempts++;
+    this.state = 'connected';
+    if (attempts === 1) {
+      // controller says connected, then HCI 0x3e drops the link
+      setTimeout(() => { this.state = 'disconnected'; this.emit('disconnect'); }, 150);
+    }
+  };
+  const realDiscover = peripheral.discoverSomeServicesAndCharacteristicsAsync.bind(peripheral);
+  peripheral.discoverSomeServicesAndCharacteristicsAsync = function (...args) {
+    // noble never answers discovery on the dead link
+    return attempts === 1 ? new Promise(() => {}) : realDiscover(...args);
+  };
+  const device = new HatchRest(peripheral, { log: quietLog, name: 'Test Rest' });
+  const started = Date.now();
+  device.start();
+  await new Promise((resolve, reject) => {
+    device.once('state', resolve);
+    setTimeout(() => reject(new Error('did not recover within 5s')), 5000);
+  });
+  device.stop();
+  assert.equal(attempts, 2);
+  assert.ok(Date.now() - started < 3000, `took ${Date.now() - started}ms`);
+});
