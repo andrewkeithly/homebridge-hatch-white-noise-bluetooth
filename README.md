@@ -35,7 +35,7 @@ The Homebridge machine needs Bluetooth and must be within range of the Rest (a f
    ```
 
    ```bash
-   npm --prefix /var/lib/homebridge install https://github.com/andrewkeithly/homebridge-hatch-rest-bluetooth/archive/refs/heads/main.tar.gz
+   npm --prefix /var/lib/homebridge install https://github.com/andrewkeithly/homebridge-hatch-white-noise-bluetooth/archive/refs/heads/main.tar.gz
    ```
 
    The `setcap` line lets Homebridge use Bluetooth without running as root. Run it again after any Node.js update.

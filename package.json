@@ -12,7 +12,7 @@
   "keywords": ["homebridge-plugin", "hatch", "hatch rest", "bluetooth", "ble", "white noise", "sound machine", "night light"],
   "author": "andrewkeithly",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/andrewkeithly/homebridge-hatch-rest-bluetooth.git" },
+  "repository": { "type": "git", "url": "git+https://github.com/andrewkeithly/homebridge-hatch-white-noise-bluetooth.git" },
   "dependencies": {
     "@abandonware/noble": "1.9.2-26"
   },
