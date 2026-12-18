@@ -1,5 +1,5 @@
 {
-  "pluginAlias": "HatchRestBluetooth",
+  "pluginAlias": "HatchWhiteNoiseBluetooth",
   "pluginType": "platform",
   "singular": true,
   "headerDisplay": "Original Hatch Rest (Bluetooth model) in Apple Home: a White Noise control (on/off + volume) and a color light. Leave Devices empty to add every Hatch Rest in range.",

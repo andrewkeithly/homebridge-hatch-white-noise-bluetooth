@@ -122,7 +122,7 @@ test('HomeKit controls drive the Rest over Bluetooth', async () => {
     registered: [],
     registerPlatformAccessories(_p, _n, accessories) { this.registered.push(...accessories); },
   });
-  const platform = new HatchRestBluetoothPlatform(quietLog, { platform: 'HatchRestBluetooth' }, api, {
+  const platform = new HatchRestBluetoothPlatform(quietLog, { platform: 'HatchWhiteNoiseBluetooth' }, api, {
     loadNoble: async () => noble,
   });
   api.emit('didFinishLaunching');

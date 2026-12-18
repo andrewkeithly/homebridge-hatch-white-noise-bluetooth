@@ -1,4 +1,4 @@
-# homebridge-hatch-rest-bluetooth
+# homebridge-hatch-white-noise-bluetooth
 
 Puts an **original Hatch Rest** (the Bluetooth-only model) in Apple Home, controlled locally over Bluetooth LE. No Hatch account or cloud needed.
 
@@ -44,7 +44,7 @@ The Homebridge machine needs Bluetooth and must be within range of the Rest (a f
 
    ```json
    {
-     "platform": "HatchRestBluetooth",
+     "platform": "HatchWhiteNoiseBluetooth",
      "defaultVolume": 30,
      "defaultBrightness": 50
    }
@@ -53,7 +53,15 @@ The Homebridge machine needs Bluetooth and must be within range of the Rest (a f
 3. **Close the Hatch app on your phone** (or turn off its Bluetooth): the Rest only accepts one Bluetooth connection at a time.
 4. Restart Homebridge. Every Hatch Rest in range is found and added. Check the log for `Found Hatch Rest (f3:53:11:…)`.
 
-To update later, run the `npm` command from step 1 again and restart Homebridge.
+To update later, run the `npm` command from step 1 again and restart Homebridge. Don't use the Homebridge UI's update button: this plugin isn't on npm, so the UI can't update it.
+
+> **Not the same as dgreif's `homebridge-hatch-rest-bluetooth`.** That's a different plugin on npm (platform `HatchRestBluetooth`). This one is `homebridge-hatch-white-noise-bluetooth` with platform `HatchWhiteNoiseBluetooth`. If you installed an early copy of this plugin that used dgreif's names, remove it first:
+>
+> ```bash
+> npm --prefix /var/lib/homebridge uninstall homebridge-hatch-rest-bluetooth
+> ```
+>
+> and change `"platform": "HatchRestBluetooth"` to `"platform": "HatchWhiteNoiseBluetooth"` in your config.
 
 ## Options
 
